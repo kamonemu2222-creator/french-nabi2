@@ -67,6 +67,16 @@
   .done button.primary{background:var(--bleu); color:#fff}
   .empty{background:var(--card); border:1px dashed var(--line); border-radius:16px; padding:30px; text-align:center; color:#7a8496}
 
+  /* 記録移行モーダル */
+  .modal{position:fixed; inset:0; background:rgba(20,30,60,.45); display:flex; align-items:center; justify-content:center; padding:18px; z-index:50}
+  .modal-box{background:#fff; border-radius:16px; padding:20px; max-width:520px; width:100%; box-shadow:0 10px 40px rgba(0,0,0,.25)}
+  .modal-box h3{margin:0 0 6px; font-size:1.05rem; color:var(--bleu)}
+  .modal-box .mini{font-size:.82rem; color:#5a6474; margin:0 0 10px}
+  .modal-box textarea{width:100%; min-height:90px; border:1.5px solid var(--line); border-radius:10px; padding:10px; font-size:.8rem; font-family:monospace; word-break:break-all}
+  .modal-btns{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap}
+  .modal-btns button{flex:1; min-height:48px; border-radius:10px; border:1.5px solid var(--bleu); background:#fff; color:var(--bleu); font-weight:700; font-size:.95rem; cursor:pointer; font-family:inherit}
+  .modal-btns button.primary{background:var(--bleu); color:#fff}
+
   @media (max-width:480px){
     .wrap{padding:12px 12px calc(32px + env(safe-area-inset-bottom))}
     h1{font-size:1.15rem}
@@ -93,6 +103,11 @@
       <span class="spacer"></span>
       <span class="count" id="rcount"></span>
       <button class="chip" onclick="clearRec()">🗑 苦手クリア</button>
+    </div>
+    <div class="row">
+      <span class="lbl">記録の移行（PC ↔ スマホ）</span>
+      <button class="chip" onclick="exportRec()">⬆️ 苦手を書き出し</button>
+      <button class="chip" onclick="importRec()">⬇️ 読み込み</button>
     </div>
   </div>
 
@@ -158,6 +173,70 @@ function recordCorrect(id){ const r=getRec(); if(r[id]){ r[id].c++; saveRec(r); 
 function removeRec(id){ const r=getRec(); delete r[id]; saveRec(r); updateRcount(); }
 function clearRec(){ if(confirm('苦手の記録をすべて消しますか？')){ localStorage.removeItem(LS); updateRcount(); if(reviewMode) start(); else renderCard(); } }
 function updateRcount(){ document.getElementById('rcount').innerHTML='苦手：<b>'+recIds().length+'</b>枚'; }
+
+/* ---- 記録の移行（書き出し／読み込み）---- */
+const HOST_URL='https://kamonemu2222-creator.github.io/french-nabi2/flashcards.html';
+const b64enc=s=>btoa(unescape(encodeURIComponent(s)));
+const b64dec=b=>decodeURIComponent(escape(atob(b)));
+let _xfer='';
+function exportRec(){
+  const data=getRec();
+  if(Object.keys(data).length===0){ alert('書き出す苦手カードがありません。'); return; }
+  const code=b64enc(JSON.stringify(data));
+  const url=HOST_URL+'#imp='+code;
+  _xfer=url;
+  let m=document.getElementById('modal');
+  if(!m){ m=document.createElement('div'); m.id='modal'; document.body.appendChild(m); }
+  m.className='modal';
+  m.innerHTML=
+    '<div class="modal-box">'+
+      '<h3>⬆️ 苦手を書き出し（'+Object.keys(data).length+'枚）</h3>'+
+      '<p class="mini">下のリンクを<b>スマホで開く</b>と苦手が取り込まれます。自分にLINE／メールで送るのが簡単です。<br>（スマホの暗記カードで「⬇️ 読み込み」に貼り付けてもOK）</p>'+
+      '<textarea id="mv" readonly onclick="this.select()">'+esc(url)+'</textarea>'+
+      '<div class="modal-btns">'+
+        '<button class="primary" id="cpbtn" onclick="copyXfer()">リンクをコピー</button>'+
+        '<button onclick="closeModal()">閉じる</button>'+
+      '</div>'+
+    '</div>';
+}
+function copyXfer(){
+  const done=()=>{ const b=document.getElementById('cpbtn'); if(b) b.textContent='コピーしました ✓'; };
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(_xfer).then(done).catch(selectMV); }
+  else selectMV();
+}
+function selectMV(){ const t=document.getElementById('mv'); if(t){ t.focus(); t.select(); } }
+function closeModal(){ const m=document.getElementById('modal'); if(m) m.remove(); }
+function importFromCode(input){
+  let code=(input||'').trim();
+  const m=code.match(/imp=([^&\s]+)/);         // URL を貼っても抽出できる
+  if(m) code=decodeURIComponent(m[1]);
+  try{
+    const obj=JSON.parse(b64dec(code));
+    const cur=getRec(); let added=0;
+    for(const id in obj){
+      if(!cur[id]){ cur[id]=obj[id]; added++; }
+      else { cur[id].c=Math.max(cur[id].c||0, (obj[id]&&obj[id].c)||0); }
+    }
+    saveRec(cur); updateRcount();
+    return {total:Object.keys(obj).length, added};
+  }catch(e){ return null; }
+}
+function importRec(){
+  const code=prompt('書き出したリンク（またはコード）を貼り付けてください：');
+  if(!code) return;
+  const r=importFromCode(code);
+  if(!r){ alert('読み取れませんでした。リンク全体を貼り付けてみてください。'); return; }
+  alert('読み込み完了：'+r.total+'枚（うち新規 '+r.added+'枚）を反映しました。');
+  if(reviewMode) start(); else renderCard();
+}
+// URL の #imp=... を検出して自動取り込み
+function checkImportHash(){
+  const m=(location.hash||'').match(/imp=([^&]+)/);
+  if(!m) return;
+  const r=importFromCode(decodeURIComponent(m[1]));
+  try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){ location.hash=''; }
+  if(r) setTimeout(()=>alert('苦手カードを取り込みました：'+r.total+'枚（うち新規 '+r.added+'枚）。'),300);
+}
 
 /* ============ 状態 ============ */
 let catSel='all', dir='AB', reviewMode=false, shuffleOn=true;
@@ -295,7 +374,9 @@ document.addEventListener('keydown',e=>{
 });
 
 /* ============ 初期化 ============ */
-buildCats(); updateDirBtn(); updateRcount();
+buildCats(); updateDirBtn();
+checkImportHash();   // URL に #imp= があれば苦手を取り込む
+updateRcount();
 document.getElementById('shufBtn').classList.add('active');
 start();
 </script>
