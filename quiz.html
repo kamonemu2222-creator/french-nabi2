@@ -30,12 +30,19 @@
     display:flex; flex-wrap:wrap; gap:8px; align-items:center;
     background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-bottom:8px;
   }
+  /* 回タブは横スクロール（スマホで折り返さず一列） */
+  #round-tabs{
+    flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch;
+    scrollbar-width:none; padding:8px 12px;
+  }
+  #round-tabs::-webkit-scrollbar{display:none}
+  #round-tabs button{flex:0 0 auto}
   .toolbar button{
-    border:1.5px solid var(--line); background:#fff; border-radius:999px; padding:7px 14px;
-    font-size:.85rem; cursor:pointer; font-family:inherit; color:#33405a;
+    border:1.5px solid var(--line); background:#fff; border-radius:999px; padding:9px 15px;
+    font-size:.85rem; cursor:pointer; font-family:inherit; color:#33405a; white-space:nowrap;
   }
   .toolbar button.active{background:var(--bleu); color:#fff; border-color:var(--bleu)}
-  .toolbar .spacer{flex:1}
+  .toolbar .spacer{flex:1; min-width:8px}
   .toolbar .sep{width:1px; height:20px; background:var(--line); margin:0 2px}
   .count{font-size:.8rem; color:#7a8496}
   .count b{color:var(--rouge)}
@@ -55,7 +62,7 @@
   input[type=text]:focus,textarea:focus{outline:none; border-color:var(--bleu)}
   textarea{min-height:56px; resize:vertical}
 
-  .hintbtn{margin-top:8px; background:none; border:none; color:var(--bleu); cursor:pointer; font-size:.85rem; font-family:inherit; padding:0}
+  .hintbtn{margin-top:8px; background:none; border:none; color:var(--bleu); cursor:pointer; font-size:.9rem; font-family:inherit; padding:6px 0}
   .hint{display:none; margin-top:6px; font-size:.85rem; color:#5a6474; background:#f4f7fc; border-radius:8px; padding:8px 10px}
   .hint.show{display:block}
 
@@ -73,19 +80,29 @@
 
   .selfbtns{display:none; gap:8px; margin-top:8px}
   .selfbtns.show{display:flex}
-  .selfbtns button{border:1.5px solid var(--line); background:#fff; border-radius:8px; padding:6px 14px; cursor:pointer; font-size:.88rem; font-family:inherit}
+  .selfbtns button{border:1.5px solid var(--line); background:#fff; border-radius:8px; padding:10px 16px; min-height:44px; cursor:pointer; font-size:.92rem; font-family:inherit}
   .selfbtns button.pick-ok{border-color:var(--ok); color:var(--ok); background:#e7f6ec}
   .selfbtns button.pick-ng{border-color:var(--ng); color:var(--ng); background:#fdeaec}
 
   .empty{background:var(--card); border:1px dashed var(--line); border-radius:12px; padding:30px; text-align:center; color:#7a8496}
 
-  .bar{position:sticky; bottom:0; margin-top:22px; padding:14px 0; background:linear-gradient(0deg,var(--bg) 72%,transparent)}
+  .bar{position:sticky; bottom:0; margin-top:22px; padding:14px 0 calc(14px + env(safe-area-inset-bottom)); background:linear-gradient(0deg,var(--bg) 72%,transparent)}
   #score{display:none; margin:0 0 10px; padding:16px; border-radius:12px; background:#fff; border:1px solid var(--line); text-align:center}
   #score.show{display:block}
   #score .big{font-size:2rem; font-weight:800; color:var(--bleu)}
   .actions{display:flex; gap:10px; flex-wrap:wrap}
-  button.primary{background:var(--bleu); color:#fff; border:none; border-radius:10px; padding:12px 22px; font-size:1rem; font-weight:700; cursor:pointer; font-family:inherit}
-  button.ghost{background:#fff; color:var(--bleu); border:1.5px solid var(--bleu); border-radius:10px; padding:12px 22px; font-size:1rem; font-weight:700; cursor:pointer; font-family:inherit}
+  button.primary{flex:1; min-height:52px; background:var(--bleu); color:#fff; border:none; border-radius:10px; padding:14px 22px; font-size:1.05rem; font-weight:700; cursor:pointer; font-family:inherit}
+  button.ghost{flex:1; min-height:52px; background:#fff; color:var(--bleu); border:1.5px solid var(--bleu); border-radius:10px; padding:14px 22px; font-size:1.05rem; font-weight:700; cursor:pointer; font-family:inherit}
+
+  @media (max-width:480px){
+    .wrap{padding:16px 12px calc(90px + env(safe-area-inset-bottom))}
+    h1{font-size:1.2rem}
+    .sub{font-size:.84rem}
+    .toolbar{padding:8px 10px; gap:6px}
+    .q{padding:14px 14px}
+    .jp{font-size:1.06rem}
+    .delbtn{padding:4px 11px}
+  }
 </style>
 </head>
 <body>
