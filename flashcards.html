@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0055A4">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="仏語カード">
+<title>フランス語 暗記カード（なびふらんせ2 Leçon 1〜6）</title>
+<style>
+  :root{ --bleu:#0055A4; --rouge:#EF4135; --bg:#f5f7fb; --card:#fff; --ok:#1a7f37; --ng:#c1121f; --line:#e2e6ef; }
+  *{box-sizing:border-box}
+  html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+  body{font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif; margin:0; background:var(--bg); color:#1b2330; line-height:1.6;
+    -webkit-tap-highlight-color:transparent;}
+  button,.card,.chip{ touch-action:manipulation; }
+  .card,.face,.word,.facelbl,.cat,.tap{ -webkit-user-select:none; user-select:none; }
+  header{background:linear-gradient(90deg,var(--bleu) 0 33%,#fff 33% 66%,var(--rouge) 66% 100%); height:8px}
+  .wrap{max-width:640px; margin:0 auto; padding:16px 16px calc(40px + env(safe-area-inset-bottom))}
+  h1{font-size:1.25rem; margin:.3em 0 .1em}
+  .sub{color:#5a6474; font-size:.86rem; margin:0 0 14px}
+
+  .panel{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:10px}
+  .row{display:flex; flex-wrap:wrap; gap:6px; align-items:center}
+  .row + .row{margin-top:8px}
+  .lbl{font-size:.78rem; color:#7a8496; width:100%; }
+  button.chip{border:1.5px solid var(--line); background:#fff; border-radius:999px; padding:6px 12px; font-size:.82rem; cursor:pointer; font-family:inherit; color:#33405a}
+  button.chip.active{background:var(--bleu); color:#fff; border-color:var(--bleu)}
+  .spacer{flex:1}
+  .count{font-size:.8rem; color:#7a8496}
+  .count b{color:var(--rouge)}
+
+  /* カード */
+  .stage{perspective:1200px; margin:14px 0}
+  .card{position:relative; width:100%; min-height:clamp(220px, 42vh, 340px); cursor:pointer;
+    transform-style:preserve-3d; transition:transform .45s; }
+  .card.flip{transform:rotateY(180deg)}
+  .face{position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden;
+    background:var(--card); border:1px solid var(--line); border-radius:18px; box-shadow:0 4px 16px rgba(20,30,60,.08);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center}
+  .back{transform:rotateY(180deg)}
+  .facelbl{font-size:.75rem; color:#8792a6; letter-spacing:.05em}
+  .cat{position:absolute; top:12px; left:16px; font-size:.72rem; background:#eef2fb; color:var(--bleu); padding:2px 10px; border-radius:999px}
+  .savedtag{position:absolute; top:12px; right:16px; font-size:.72rem}
+  .savedtag .t{background:#fdeaec; color:var(--ng); padding:2px 8px; border-radius:999px}
+  .savedtag .h{background:#e7f6ec; color:var(--ok); padding:2px 8px; border-radius:999px}
+  .word{font-size:clamp(1.6rem, 7vw, 2.2rem); font-weight:800; margin:10px 0; line-height:1.25; word-break:break-word}
+  .word.fr{font-style:italic}
+  .tap{font-size:.8rem; color:#a3adbe; margin-top:8px}
+  .rm{margin-top:14px; font-size:.75rem; color:#8792a6; background:none; border:1px solid var(--line); border-radius:999px; padding:3px 10px; cursor:pointer; font-family:inherit}
+
+  .controls{display:flex; gap:10px; margin-top:6px}
+  .controls button{flex:1; min-height:54px; border:none; border-radius:12px; padding:14px; font-size:1.05rem; font-weight:700; cursor:pointer; font-family:inherit}
+  .btn-flip{background:var(--bleu); color:#fff}
+  .btn-ok{background:#e7f6ec; color:var(--ok); border:1.5px solid var(--ok)!important}
+  .btn-ng{background:#fdeaec; color:var(--ng); border:1.5px solid var(--ng)!important}
+
+  .progress{height:8px; background:#e9edf5; border-radius:999px; overflow:hidden; margin:12px 0 4px}
+  .progress > div{height:100%; background:var(--bleu); width:0; transition:width .3s}
+  .pnum{font-size:.8rem; color:#7a8496; text-align:center}
+
+  .done{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:26px; text-align:center}
+  .done .big{font-size:2rem; font-weight:800; color:var(--bleu); margin:6px 0}
+  .done button{margin:6px 4px; border-radius:10px; padding:10px 18px; font-size:.95rem; font-weight:700; cursor:pointer; font-family:inherit; border:1.5px solid var(--bleu); background:#fff; color:var(--bleu)}
+  .done button.primary{background:var(--bleu); color:#fff}
+  .empty{background:var(--card); border:1px dashed var(--line); border-radius:16px; padding:30px; text-align:center; color:#7a8496}
+
+  @media (max-width:480px){
+    .wrap{padding:12px 12px calc(32px + env(safe-area-inset-bottom))}
+    h1{font-size:1.15rem}
+    .sub{font-size:.82rem}
+    .panel{padding:10px}
+    button.chip{padding:8px 12px; font-size:.84rem}   /* タップしやすく */
+    .facelbl{font-size:.72rem}
+  }
+</style>
+</head>
+<body>
+<header></header>
+<div class="wrap">
+  <h1>🇫🇷 フランス語 暗記カード</h1>
+  <p class="sub">なびふらんせ2 Leçon 1〜6 の語彙。カードをタップ→答えを確認→「覚えた○／もう一度×」。×は苦手として記録され、あとで「苦手だけ」で復習できます。</p>
+
+  <div class="panel">
+    <div class="row"><span class="lbl">カテゴリ</span><span id="cats"></span></div>
+    <div class="row">
+      <span class="lbl">出題の向き・モード</span>
+      <button class="chip" id="dirBtn" onclick="toggleDir()"></button>
+      <button class="chip" id="revBtn" onclick="toggleReview()">🔁 苦手だけ：OFF</button>
+      <button class="chip" id="shufBtn" onclick="toggleShuffle()">🔀 シャッフル：ON</button>
+      <span class="spacer"></span>
+      <span class="count" id="rcount"></span>
+      <button class="chip" onclick="clearRec()">🗑 苦手クリア</button>
+    </div>
+  </div>
+
+  <div id="app"></div>
+</div>
+
+<script>
+/* ============ データ ============ */
+const DECK = [
+  { cat:'過去分詞', la:'不定詞', lb:'過去分詞', items:[
+    ['visiter','visité'],['finir','fini'],['choisir','choisi'],['prendre','pris'],['apprendre','appris'],
+    ['comprendre','compris'],['faire','fait'],['écrire','écrit'],['dire','dit'],['offrir','offert'],
+    ['ouvrir','ouvert'],['mettre','mis'],['lire','lu'],['boire','bu'],['connaître','connu'],
+    ['entendre','entendu'],['attendre','attendu'],['vendre','vendu'],['vivre','vécu'],['voir','vu'],
+    ['savoir','su'],['recevoir','reçu'],['pouvoir','pu'],['devoir','dû'],['vouloir','voulu'],
+    ['être','été'],['avoir','eu'] ]},
+  { cat:'時の表現', la:'日本語', lb:'フランス語', items:[
+    ['昨日','hier'],['昨夜','hier soir'],['一昨日','avant-hier'],['昨年（an）',"l'an dernier"],
+    ['去年（année）',"l'année dernière"],['先月','le mois dernier'],['先週','la semaine dernière'],
+    ['5年間','pendant 5 ans'],['3年前','il y a 3 ans'],['明日の朝','demain matin'],['明日の晩','demain soir'],
+    ['明後日','après-demain'],['1時間後','dans une heure'],['3日後','dans 3 jours'],['1週間後','dans une semaine'],
+    ['3週間後','dans 3 semaines'],['3ヶ月後','dans 3 mois'],['3年後','dans 3 ans'] ]},
+  { cat:'代名動詞', la:'日本語', lb:'フランス語', items:[
+    ['起きる','se lever'],['寝る（横になる）','se coucher'],['目を覚ます','se réveiller'],['体を洗う','se laver'],
+    ['歯を磨く','se brosser les dents'],['立ち止まる・止まる',"s'arrêter"],['骨折する','se casser'],
+    ['急ぐ','se dépêcher'],['謝る',"s'excuser"],['服を着る',"s'habiller"],['散歩する','se promener'],
+    ['出会う','se rencontrer'],['休む','se reposer'],['売れる','se vendre'],['〜の世話をする・担当する',"s'occuper de"],
+    ['〜に興味がある',"s'intéresser à"],['〜を覚えている・思い出す','se souvenir de'],['〜をからかう・ばかにする','se moquer de'] ]},
+  { cat:'faire の表現', la:'日本語', lb:'フランス語', items:[
+    ['スポーツをする','faire du sport'],['テニスをする','faire du tennis'],['買い物をする','faire des courses'],
+    ['皿を洗う','faire la vaisselle'],['掃除をする','faire le ménage'],['洗濯をする','faire la lessive'],
+    ['ベッドを整える','faire le lit'] ]},
+  { cat:'prendre の表現', la:'日本語', lb:'フランス語', items:[
+    ['タクシーに乗る','prendre un taxi'],['地下鉄に乗る','prendre le métro'],['お茶を飲む','prendre du thé'],
+    ['お風呂に入る','prendre un bain'],['シャワーを浴びる','prendre une douche'],['写真を撮る','prendre une photo'],
+    ['休暇を取る','prendre des vacances'] ]},
+  { cat:'人称代名詞・強勢形', la:'主語', lb:'強勢形', items:[
+    ['je','moi'],['tu','toi'],['il','lui'],['elle','elle'],['ils','eux'],['elles','elles'],['nous','nous'],['vous','vous'] ]},
+  { cat:'現在分詞（特殊）', la:'不定詞', lb:'現在分詞', items:[
+    ['être','étant'],['avoir','ayant'],['savoir','sachant'] ]},
+  { cat:'形容詞（女性形）', la:'男性形', lb:'女性形', items:[
+    ['grand','grande'],['lourd','lourde'],['large','large'],['gros','grosse'],['pauvre','pauvre'],
+    ['intéressant','intéressante'],['gentil','gentille'],['sérieux','sérieuse'],['élégant','élégante'],
+    ['actif','active'],['gai','gaie'],['fort','forte'],['agréable','agréable'],['pratique','pratique'],
+    ['cher','chère'],['rapide','rapide'],['petit','petite'],['léger','légère'],['étroit','étroite'],
+    ['maigre','maigre'],['riche','riche'],['ennuyeux','ennuyeuse'],['méchant','méchante'],['paresseux','paresseuse'],
+    ['timide','timide'],['sportif','sportive'],['content','contente'],['bavard','bavarde'],['malade','malade'],
+    ['confortable','confortable'],['compliqué','compliquée'],['économique','économique'],['lent','lente'] ]},
+  { cat:'副詞', la:'日本語', lb:'フランス語', items:[
+    ['早く','tôt'],['遅く','tard'],['速く・急いで','vite'],['ゆっくり','lentement'] ]},
+];
+// フラットなカード配列（安定ID付き）
+const CARDS = [];
+DECK.forEach((g,ci)=>g.items.forEach((it,ii)=>CARDS.push({id:'c'+ci+'-'+ii, cat:g.cat, la:g.la, lb:g.lb, a:it[0], b:it[1]})));
+
+/* ============ 苦手記録（localStorage） ============ */
+const LS='fr_flash_record_v1';
+const getRec=()=>{ try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return{}} };
+const saveRec=o=>localStorage.setItem(LS,JSON.stringify(o));
+const recIds=()=>Object.keys(getRec());
+function recordWrong(id){ const r=getRec(); if(!r[id]) r[id]={c:0}; saveRec(r); updateRcount(); }
+function recordCorrect(id){ const r=getRec(); if(r[id]){ r[id].c++; saveRec(r); } updateRcount(); } // 苦手からは自動で消さない
+function removeRec(id){ const r=getRec(); delete r[id]; saveRec(r); updateRcount(); }
+function clearRec(){ if(confirm('苦手の記録をすべて消しますか？')){ localStorage.removeItem(LS); updateRcount(); if(reviewMode) start(); else renderCard(); } }
+function updateRcount(){ document.getElementById('rcount').innerHTML='苦手：<b>'+recIds().length+'</b>枚'; }
+
+/* ============ 状態 ============ */
+let catSel='all', dir='AB', reviewMode=false, shuffleOn=true;
+let queue=[], sessionTotal=0, learned=0, flipped=false;
+
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=(Math.random()*(i+1))|0; [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+/* ============ ツールバー ============ */
+function buildCats(){
+  const cats=['all',...DECK.map(g=>g.cat)];
+  document.getElementById('cats').innerHTML = cats.map(c=>{
+    const label = c==='all' ? '全部' : c;
+    return '<button class="chip '+(c===catSel?'active':'')+'" onclick="setCat(\''+c.replace(/'/g,"\\'")+'\')">'+label+'</button>';
+  }).join('');
+}
+function setCat(c){ catSel=c; reviewMode=false; document.getElementById('revBtn').textContent='🔁 苦手だけ：OFF'; document.getElementById('revBtn').classList.remove('active'); buildCats(); start(); }
+function toggleDir(){ dir = dir==='AB'?'BA':'AB'; updateDirBtn(); renderCard(); }
+function updateDirBtn(){ document.getElementById('dirBtn').textContent = '向き：'+(dir==='AB'?'問題→答え':'答え→問題'); }
+function toggleReview(){
+  reviewMode=!reviewMode;
+  const b=document.getElementById('revBtn');
+  b.textContent='🔁 苦手だけ：'+(reviewMode?'ON':'OFF'); b.classList.toggle('active',reviewMode);
+  start();
+}
+function toggleShuffle(){ shuffleOn=!shuffleOn; const b=document.getElementById('shufBtn'); b.textContent='🔀 シャッフル：'+(shuffleOn?'ON':'OFF'); b.classList.toggle('active',shuffleOn); start(); }
+
+/* ============ セッション ============ */
+function start(){
+  let base = reviewMode ? CARDS.filter(c=>recIds().includes(c.id))
+           : (catSel==='all' ? CARDS.slice() : CARDS.filter(c=>c.cat===catSel));
+  base = base.slice();
+  if(shuffleOn) shuffle(base);
+  queue = base;
+  sessionTotal = base.length;
+  learned = 0;
+  flipped = false;
+  renderCard();
+}
+
+function renderCard(){
+  const app=document.getElementById('app');
+  if(queue.length===0 && sessionTotal===0){
+    app.innerHTML = '<div class="empty">'+(reviewMode?'🎉 苦手カードはありません。<br>「苦手だけ」をOFFにして練習できます。':'カードがありません。')+'</div>';
+    return;
+  }
+  if(queue.length===0){
+    app.innerHTML =
+      '<div class="done">🎉<div class="big">セッション完了！</div>'+
+      'このセッションで <b>'+sessionTotal+'</b> 枚を学習。<br>現在の苦手：<b>'+recIds().length+'</b> 枚<br><br>'+
+      '<button class="primary" onclick="start()">もう一度</button>'+
+      (reviewMode?'':'<button onclick="toggleReview()">苦手だけ復習</button>')+'</div>';
+    return;
+  }
+  const c = queue[0];
+  const prompt = dir==='AB'? c.a : c.b;
+  const answer = dir==='AB'? c.b : c.a;
+  const pLbl = dir==='AB'? c.la : c.lb;
+  const aLbl = dir==='AB'? c.lb : c.la;
+  const promptFr = (pLbl==='フランス語'||pLbl==='過去分詞'||pLbl==='現在分詞'||pLbl==='女性形'||pLbl==='強勢形');
+  const answerFr = (aLbl==='フランス語'||aLbl==='過去分詞'||aLbl==='現在分詞'||aLbl==='女性形'||aLbl==='強勢形');
+  const rec = getRec()[c.id];
+  const savedTag = rec ? '<span class="savedtag">'+(rec.c>0?'<span class="h">✅ '+rec.c+'回</span>':'<span class="t">苦手</span>')+'</span>' : '';
+  const rmBtn = rec ? '<button class="rm" onclick="event.stopPropagation();removeRec(\''+c.id+'\');renderCard()">苦手から外す</button>' : '';
+  const done = sessionTotal - queue.length;
+  const pct = sessionTotal? Math.round(done/sessionTotal*100):0;
+
+  app.innerHTML =
+    '<div class="stage"><div class="card'+(flipped?' flip':'')+'" id="card" onclick="flip()">'+
+      '<div class="face front">'+
+        '<span class="cat">'+esc(c.cat)+'</span>'+savedTag+
+        '<span class="facelbl">'+esc(pLbl)+'</span>'+
+        '<div class="word'+(promptFr?' fr':'')+'">'+esc(prompt)+'</div>'+
+        '<div class="tap">タップ／スワイプで答えを見る</div>'+
+      '</div>'+
+      '<div class="face back">'+
+        '<span class="cat">'+esc(c.cat)+'</span>'+savedTag+
+        '<span class="facelbl">'+esc(aLbl)+'</span>'+
+        '<div class="word'+(answerFr?' fr':'')+'">'+esc(answer)+'</div>'+
+        rmBtn+
+      '</div>'+
+    '</div></div>'+
+    '<div class="progress"><div style="width:'+pct+'%"></div></div>'+
+    '<div class="pnum">残り '+queue.length+' 枚 ／ セッション '+sessionTotal+' 枚</div>'+
+    (flipped
+      ? '<div class="controls"><button class="btn-ng" onclick="mark(false)">もう一度 ✕</button><button class="btn-ok" onclick="mark(true)">覚えた ○</button></div>'
+      : '<div class="controls"><button class="btn-flip" onclick="flip()">答えを見る</button></div>')+
+    '<div class="pnum" style="margin-top:8px; color:#a3adbe">スワイプ： ← もう一度 ／ 覚えた →</div>';
+  attachSwipe();
+}
+
+/* スワイプ操作（スマホ） */
+let suppressClick=false, _tsx=0, _tsy=0;
+function attachSwipe(){
+  const card=document.getElementById('card'); if(!card) return;
+  card.addEventListener('touchstart',e=>{ const t=e.changedTouches[0]; _tsx=t.clientX; _tsy=t.clientY; },{passive:true});
+  card.addEventListener('touchend',e=>{
+    const t=e.changedTouches[0]; const dx=t.clientX-_tsx, dy=t.clientY-_tsy;
+    if(Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.4){   // 横スワイプと判定
+      if(flipped) mark(dx>0);   // 右＝覚えた○ / 左＝もう一度✕
+      else flip();              // 未オープンなら開く
+      suppressClick=true; setTimeout(()=>suppressClick=false,500); // 直後のクリックを無効化
+    }
+  },{passive:true});
+}
+
+function flip(){ if(suppressClick) return; flipped=!flipped; const el=document.getElementById('card'); if(el) el.classList.toggle('flip',flipped);
+  // ボタン切り替えのため再描画（アニメ後）
+  setTimeout(()=>{ if(document.getElementById('card')) renderControlsOnly(); }, 0);
+}
+function renderControlsOnly(){
+  // フリップ状態に応じてコントロールだけ差し替え（カードの再生成を避けアニメを保つ）
+  const app=document.getElementById('app');
+  const ctrl=app.querySelector('.controls');
+  if(!ctrl) return;
+  ctrl.outerHTML = flipped
+    ? '<div class="controls"><button class="btn-ng" onclick="mark(false)">もう一度 ✕</button><button class="btn-ok" onclick="mark(true)">覚えた ○</button></div>'
+    : '<div class="controls"><button class="btn-flip" onclick="flip()">答えを見る</button></div>';
+}
+
+function mark(ok){
+  const c=queue[0];
+  if(ok){ recordCorrect(c.id); learned++; queue.shift(); }
+  else  { recordWrong(c.id); queue.push(queue.shift()); } // 今セッションの後ろへ回す
+  flipped=false;
+  renderCard();
+}
+
+function esc(s){ return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+
+/* ============ キーボード ============ */
+document.addEventListener('keydown',e=>{
+  if(e.code==='Space'||e.code==='Enter'){ e.preventDefault(); if(queue.length) flip(); }
+  else if(flipped && (e.key==='ArrowRight'||e.key.toLowerCase()==='o')){ mark(true); }
+  else if(flipped && (e.key==='ArrowLeft'||e.key.toLowerCase()==='x')){ mark(false); }
+});
+
+/* ============ 初期化 ============ */
+buildCats(); updateDirBtn(); updateRcount();
+document.getElementById('shufBtn').classList.add('active');
+start();
+</script>
+</body>
+</html>

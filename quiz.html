@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0055A4">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="仏語テスト">
+<title>フランス語テスト（なびふらんせ2 Leçon 1〜6）</title>
+<style>
+  :root{
+    --bleu:#0055A4; --rouge:#EF4135; --bg:#f5f7fb; --card:#ffffff;
+    --ok:#1a7f37; --ng:#c1121f; --warn:#b26a00; --line:#e2e6ef;
+  }
+  *{box-sizing:border-box}
+  html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+  button,input,textarea,.rtab{ touch-action:manipulation; }
+  body{
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif;
+    margin:0; background:var(--bg); color:#1b2330; line-height:1.7;
+    -webkit-tap-highlight-color:transparent;
+  }
+  header{background:linear-gradient(90deg,var(--bleu) 0 33%,#fff 33% 66%,var(--rouge) 66% 100%); height:8px}
+  .wrap{max-width:760px; margin:0 auto; padding:22px 18px 90px}
+  h1{font-size:1.35rem; margin:.4em 0 .1em}
+  .sub{color:#5a6474; margin:0 0 16px; font-size:.9rem}
+
+  .toolbar{
+    display:flex; flex-wrap:wrap; gap:8px; align-items:center;
+    background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-bottom:8px;
+  }
+  .toolbar button{
+    border:1.5px solid var(--line); background:#fff; border-radius:999px; padding:7px 14px;
+    font-size:.85rem; cursor:pointer; font-family:inherit; color:#33405a;
+  }
+  .toolbar button.active{background:var(--bleu); color:#fff; border-color:var(--bleu)}
+  .toolbar .spacer{flex:1}
+  .toolbar .sep{width:1px; height:20px; background:var(--line); margin:0 2px}
+  .count{font-size:.8rem; color:#7a8496}
+  .count b{color:var(--rouge)}
+
+  .section-title{margin:26px 0 8px; font-size:1.02rem; font-weight:700; color:var(--bleu); border-left:5px solid var(--bleu); padding-left:10px}
+  .q{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin:12px 0; box-shadow:0 1px 3px rgba(20,30,60,.05)}
+  .q .tag{display:inline-block; font-size:.72rem; background:#eef2fb; color:var(--bleu); padding:2px 8px; border-radius:999px; margin-bottom:8px; font-weight:700}
+  .q .tag.saved{background:#fdeaec; color:var(--ng); margin-left:6px}
+  .q .tag.hit{background:#e7f6ec; color:var(--ok); margin-left:6px}
+  .delbtn{margin-left:6px; border:1px solid var(--line); background:#fff; color:#7a8496; border-radius:999px; padding:2px 9px; font-size:.72rem; cursor:pointer; font-family:inherit}
+  .jp{font-size:1.12rem; font-weight:700; color:#1b2330; margin:2px 0 8px}
+  .prompt{margin:2px 0 8px}
+  .fr{font-style:italic; color:#33405a}
+  .instruction{font-size:.82rem; font-weight:400; margin:2px 0 10px; color:#7a8496}
+
+  input[type=text],textarea{width:100%; padding:10px 12px; border:1.5px solid var(--line); border-radius:8px; font-size:1rem; font-family:inherit; background:#fff}
+  input[type=text]:focus,textarea:focus{outline:none; border-color:var(--bleu)}
+  textarea{min-height:56px; resize:vertical}
+
+  .hintbtn{margin-top:8px; background:none; border:none; color:var(--bleu); cursor:pointer; font-size:.85rem; font-family:inherit; padding:0}
+  .hint{display:none; margin-top:6px; font-size:.85rem; color:#5a6474; background:#f4f7fc; border-radius:8px; padding:8px 10px}
+  .hint.show{display:block}
+
+  .feedback{margin-top:10px; font-size:.92rem; display:none}
+  .feedback.show{display:block}
+  .badge{font-weight:700; padding:2px 8px; border-radius:6px; font-size:.82rem}
+  .badge.ok{background:#e7f6ec; color:var(--ok)}
+  .badge.ng{background:#fdeaec; color:var(--ng)}
+  .badge.warn{background:#fff3e0; color:var(--warn)}
+  .badge.self{background:#eef2fb; color:var(--bleu)}
+  .answer b{color:var(--ok)}
+  .accent-note{font-size:.82rem; color:var(--warn)}
+  .explain{display:none; margin-top:6px; color:#40495a; font-size:.88rem; background:#f8fafc; border-radius:8px; padding:8px 10px}
+  .explain.show{display:block}
+
+  .selfbtns{display:none; gap:8px; margin-top:8px}
+  .selfbtns.show{display:flex}
+  .selfbtns button{border:1.5px solid var(--line); background:#fff; border-radius:8px; padding:6px 14px; cursor:pointer; font-size:.88rem; font-family:inherit}
+  .selfbtns button.pick-ok{border-color:var(--ok); color:var(--ok); background:#e7f6ec}
+  .selfbtns button.pick-ng{border-color:var(--ng); color:var(--ng); background:#fdeaec}
+
+  .empty{background:var(--card); border:1px dashed var(--line); border-radius:12px; padding:30px; text-align:center; color:#7a8496}
+
+  .bar{position:sticky; bottom:0; margin-top:22px; padding:14px 0; background:linear-gradient(0deg,var(--bg) 72%,transparent)}
+  #score{display:none; margin:0 0 10px; padding:16px; border-radius:12px; background:#fff; border:1px solid var(--line); text-align:center}
+  #score.show{display:block}
+  #score .big{font-size:2rem; font-weight:800; color:var(--bleu)}
+  .actions{display:flex; gap:10px; flex-wrap:wrap}
+  button.primary{background:var(--bleu); color:#fff; border:none; border-radius:10px; padding:12px 22px; font-size:1rem; font-weight:700; cursor:pointer; font-family:inherit}
+  button.ghost{background:#fff; color:var(--bleu); border:1.5px solid var(--bleu); border-radius:10px; padding:12px 22px; font-size:1rem; font-weight:700; cursor:pointer; font-family:inherit}
+</style>
+</head>
+<body>
+<header></header>
+<div class="wrap">
+  <h1>🇫🇷 フランス語テスト</h1>
+  <p class="sub">なびふらんせ2 Leçon 1〜6。回を選び、入力したら「採点する」。間違いは自動で記録され、あとで復習できます。</p>
+
+  <div class="toolbar" id="round-tabs"></div>
+  <div class="toolbar">
+    <button id="btn-all" class="active" onclick="setMode('all')">全問</button>
+    <button id="btn-review" onclick="setMode('review')">間違いだけ復習</button>
+    <button id="btn-shuffle" onclick="toggleShuffle()">🔀 シャッフル：OFF</button>
+    <span class="spacer"></span>
+    <span class="count" id="mcount"></span>
+    <button onclick="clearMistakes()">🗑 記録クリア</button>
+  </div>
+
+  <div id="quiz"></div>
+
+  <div class="bar">
+    <div id="score"></div>
+    <div class="actions">
+      <button class="primary" onclick="grade()">採点する</button>
+      <button class="ghost" onclick="render()">リセット</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ========== 問題データ ========== */
+const QUESTIONS = [
+  // --- Section A：動詞活用ドリル（和訳から時制を判断） ---
+  { id:'A1', section:'A', type:'auto', tag:'動詞を活用',
+    instruction:'和訳に合う時制を自分で選び、( ) の動詞を活用しなさい。',
+    jp:'子どものころ、私たちはリヨンに住んでいた。',
+    sentence:"Quand j'étais petit, nous ( habiter ) à Lyon.",
+    answers:['habitions'],
+    hint:'過去の継続的な状態を表す時制は？語幹は nous の現在形（habitons）から。',
+    explain:'【直説法・半過去】過去の継続・状態。nous → <b>habitions</b>。' },
+
+  { id:'A2', section:'A', type:'auto', tag:'動詞を活用',
+    instruction:'和訳に合う時制を自分で選び、( ) の代名動詞を活用しなさい（性数一致に注意）。',
+    jp:'彼女は今朝、早く起きた。',
+    sentence:"Elle ( se lever ) tôt ce matin.",
+    answers:["s'est levée","s est levée","s'est levee"],
+    hint:'「〜した」と完了した動作。代名動詞の助動詞は être、過去分詞は主語に一致。',
+    explain:'【代名動詞・複合過去】ce matin の完了動作。elle（女性単数）に一致 → <b>s\'est levée</b>。' },
+
+  { id:'A3', section:'A', type:'auto', tag:'動詞を活用',
+    instruction:'和訳に合う時制を自分で選び、( ) の動詞を活用しなさい。',
+    jp:'明日、私は8時に出発する。',
+    sentence:"Demain, je ( partir ) à huit heures.",
+    answers:['partirai'],
+    hint:'Demain（未来）の動作を表す時制は？',
+    explain:'【直説法・単純未来】demain の動作。je → <b>partirai</b>。' },
+
+  // --- Section B：和文仏訳・穴埋め（形は自分で判断） ---
+  { id:'B1', section:'B', type:'auto', tag:'空欄を埋める',
+    instruction:'和訳に合うよう、動詞 ouvrir を使って空欄を埋めなさい。',
+    jp:'（君）ドアを開けて。', sentence:"______ la porte.",
+    answers:['ouvre'],
+    hint:'相手（tu）への指示・命令を表す形は？',
+    explain:'【肯定命令文・tu】ouvrir の tu 命令形は語末の s が落ちる → <b>Ouvre</b>。' },
+
+  { id:'B2', section:'B', type:'auto', tag:'空欄を埋める',
+    instruction:'和訳に合うよう、動詞 construire を使って空欄を埋めなさい。',
+    jp:'この城は15世紀に建てられた。', sentence:"Ce château ______ au XVe siècle.",
+    answers:['a été construit','a ete construit'],
+    hint:'「〜される」＋過去。主語 château は男性単数。',
+    explain:'【受動態・複合過去】avoir + été + 過去分詞。château に一致 → <b>a été construit</b>。' },
+
+  { id:'B3', section:'B', type:'auto', tag:'空欄を埋める',
+    instruction:'和訳に合うよう、形容詞 grand を使って空欄を埋めなさい。',
+    jp:'マリーはポールより背が高い。', sentence:"Marie est ______ Paul.",
+    answers:['plus grande que'],
+    hint:'「〜より…」の比較。形容詞は主語 Marie に一致。',
+    explain:'【優等比較級】plus + 形容詞 + que。Marie に一致 → <b>plus grande que</b>。' },
+
+  { id:'B4', section:'B', type:'auto', tag:'空欄を埋める',
+    instruction:'和訳に合うよう、動詞 chanter を使って空欄を埋めなさい。',
+    jp:'彼は歌いながら料理する。', sentence:"Il cuisine ______.",
+    answers:['en chantant'],
+    hint:'「〜しながら」の同時動作を表す形は？',
+    explain:'【ジェロンディフ】en + 現在分詞（chantons → chantant） → <b>en chantant</b>。' },
+
+  // --- Section C：仏文和訳・読解（自己採点） ---
+  { id:'C1', section:'C', type:'self', tag:'和訳',
+    instruction:'次の文を日本語に訳しなさい。',
+    sentence:"Je connais Paris, mais je ne sais pas conduire.",
+    model:'私はパリを（よく）知っているが、（車の）運転の仕方は知らない。',
+    hint:'connaître＝人・場所・物を体験的に「知っている」。savoir + 不定詞＝「〜の仕方を知っている／〜できる」。',
+    explain:'【savoir / connaître】connaître は名詞を目的語に、savoir は「できる・仕方を知る」。' },
+
+  { id:'C2', section:'C', type:'self', tag:'和訳',
+    instruction:'次の文を日本語に訳しなさい。',
+    sentence:"C'est Marie qui a préparé ce gâteau.",
+    model:'このケーキを作ったのはマリーだ。',
+    hint:'C\'est … qui / que に注目。主語の強調か、目的語の強調か。',
+    explain:'【強調構文】主語を強調する C\'est … qui。「〜したのは…だ」と訳す。' },
+
+  { id:'C3', section:'C', type:'self', tag:'和訳',
+    instruction:'次の文を日本語に訳しなさい。',
+    sentence:"Quand tu arriveras, j'aurai déjà fini mon travail.",
+    model:'君が着く頃には、私はもう仕事を終えているだろう。',
+    hint:'aurai + fini の形（助動詞の単純未来 + 過去分詞）が表す意味は？',
+    explain:'【前未来】単純未来 + 過去分詞＝未来の時点までの完了。「〜し終えているだろう」。' },
+
+  /* ================= 第2回 ================= */
+  // --- Section A：動詞活用ドリル（和訳から時制を判断） ---
+  { id:'R2A1', round:2, section:'A', type:'auto', tag:'動詞を活用',
+    instruction:'和訳に合う時制を自分で選び、( ) の動詞を活用しなさい。',
+    jp:'私は昨日、映画を1本見た。',
+    sentence:"Hier, j'( regarder ) un film.",
+    answers:['ai regardé','ai regarde'],
+    hint:'hier（過去の一回きりの完了した動作）を表す時制は？助動詞は avoir。',
+    explain:'【直説法・複合過去】hier の完了動作。avoir + 過去分詞 → <b>ai regardé</b>。' },
+
+  { id:'R2A2', round:2, section:'A', type:'auto', tag:'動詞を活用',
+    instruction:'和訳に合う時制を自分で選び、( ) の動詞を活用しなさい。',
+    jp:'私が駅に着いたとき、電車はもう出発してしまっていた。',
+    sentence:"Quand je suis arrivé à la gare, le train ( partir ).",
+    answers:['était parti','était déjà parti','etait parti','etait deja parti'],
+    hint:'過去のある時点（着いたとき）より前に完了していた動作を表す時制は？助動詞は être。',
+    explain:'【直説法・大過去】過去より前の完了。être の半過去 + 過去分詞（主語 train に一致） → <b>était parti</b>。' },
+
+  { id:'R2A3', round:2, section:'A', type:'auto', tag:'動詞を活用',
+    instruction:'和訳に合うよう、faire + réparer を使って ( ) を活用しなさい（現在）。',
+    jp:'彼は（人に）車を修理してもらう。',
+    sentence:"Il ( faire ) réparer sa voiture.",
+    answers:['fait'],
+    hint:'「〜させる／〜してもらう」は使役の faire + 不定詞。faire を主語 il に合わせて現在形に。',
+    explain:'【使役動詞 faire + 不定詞】il → <b>fait</b> réparer sa voiture（車を修理してもらう）。' },
+
+  // --- Section B：和文仏訳・穴埋め（形は自分で判断） ---
+  { id:'R2B1', round:2, section:'B', type:'auto', tag:'空欄を埋める',
+    instruction:'和訳に合うよう、形容詞 grand を使って空欄を埋めなさい。',
+    jp:'彼はクラスでいちばん背が高い。', sentence:"Il est ______ de la classe.",
+    answers:['le plus grand'],
+    hint:'「いちばん〜」は最上級。定冠詞 + plus + 形容詞。主語 il に一致。',
+    explain:'【最上級】le/la + plus + 形容詞。il（男性単数） → <b>le plus grand</b>。' },
+
+  { id:'R2B2', round:2, section:'B', type:'auto', tag:'空欄を埋める',
+    instruction:'和訳に合うよう、名詞 livres を使って空欄を埋めなさい。',
+    jp:'私は君より（たくさんの）本を持っている。', sentence:"J'ai ______ toi.",
+    answers:['plus de livres que'],
+    hint:'数量の比較は plus de + 名詞 + que。冠詞は付けず de を使う。',
+    explain:'【数量の比較】plus de + 名詞 + que → <b>plus de livres que</b>。' },
+
+  { id:'R2B3', round:2, section:'B', type:'auto', tag:'空欄を埋める',
+    instruction:'和訳に合うよう、動詞 parler を使って空欄を埋めなさい。',
+    jp:'フランス語を話す学生たちは前に座っている。', sentence:"Les étudiants ______ français sont assis devant.",
+    answers:['parlant'],
+    hint:'名詞を後ろから修飾する「〜する（人）」は現在分詞。en は付けない（ジェロンディフではない）。',
+    explain:'【現在分詞】名詞を修飾。parlons → <b>parlant</b>（en を付けない点がジェロンディフと違う）。' },
+
+  { id:'R2B4', round:2, section:'B', type:'auto', tag:'空欄を埋める',
+    instruction:'和訳に合うよう、動詞 jouer を使って空欄を埋めなさい。',
+    jp:'私は子どもたちが公園で遊んでいるのを見る。', sentence:"Je vois les enfants ______ dans le parc.",
+    answers:['jouer'],
+    hint:'知覚動詞（voir など）+「〜するのを」は不定詞を続ける。',
+    explain:'【知覚動詞 + 不定詞】voir + 不定詞。「〜するのを見る」→ <b>jouer</b>。' },
+
+  // --- Section C：仏文和訳・読解（自己採点） ---
+  { id:'R2C1', round:2, section:'C', type:'self', tag:'和訳',
+    instruction:'次の文を日本語に訳しなさい。',
+    sentence:"Quand il est entré, nous dînions.",
+    model:'彼が入ってきたとき、私たちは夕食をとっていた（食べている最中だった）。',
+    hint:'est entré（複合過去＝一回きりの動作）と dînions（半過去＝進行中の状況）の対比。',
+    explain:'【複合過去 × 半過去】起きた出来事（複合過去）と、その背景で進行中だった状況（半過去）。' },
+
+  { id:'R2C2', round:2, section:'C', type:'self', tag:'和訳',
+    instruction:'次の文を日本語に訳しなさい。',
+    sentence:"En hiver, il fait froid, alors je fais du ski.",
+    model:'冬は寒いので、私はスキーをする。',
+    hint:'il fait froid＝天候の faire、faire du ski＝スポーツの faire。en hiver＝季節の表現。',
+    explain:'【faire の日常表現・季節】il fait + 天候／faire du + スポーツ。en hiver＝冬に。' },
+
+  { id:'R2C3', round:2, section:'C', type:'self', tag:'和訳',
+    instruction:'次の文を日本語に訳しなさい。',
+    sentence:"Je l'ai entendu chanter cette chanson.",
+    model:'私は彼（彼女）がその歌を歌うのを聞いた。',
+    hint:'entendre（知覚動詞）+ 不定詞。l\' は「彼／彼女を」を指す目的語。',
+    explain:'【知覚動詞 + 不定詞（複合過去）】entendre + 不定詞＝「〜するのを聞く」。' },
+
+  /* ================= 第3回 ================= */
+  { id:'R3A1', round:3, section:'A', type:'auto', tag:'動詞を活用',
+    instruction:'和訳に合うよう、代名動詞 se lever を使って空欄を埋めなさい。',
+    jp:'早く起きなさい（tu に対して）。', sentence:"______ vite !",
+    answers:['lève-toi','leve-toi'],
+    hint:'相手（tu）への命令。代名動詞の肯定命令では代名詞を動詞の後ろに置く（se → toi）。',
+    explain:'【肯定命令・代名動詞】Lève-toi ！（tu の命令、te→toi を後置）。' },
+
+  { id:'R3A2', round:3, section:'A', type:'auto', tag:'動詞を活用',
+    instruction:'和訳に合う時制を自分で選び、( ) の動詞を活用しなさい。',
+    jp:'私たちが着いたとき、彼らはもう食べ終えていた。',
+    sentence:"Quand nous sommes arrivés, ils ( finir ) de manger.",
+    answers:['avaient fini'],
+    hint:'過去のある時点（着いたとき）より前に完了していた動作。助動詞は avoir。',
+    explain:'【直説法・大過去】avoir の半過去 + 過去分詞 → <b>avaient fini</b>。' },
+
+  { id:'R3A3', round:3, section:'A', type:'auto', tag:'動詞を活用',
+    instruction:'和訳に合う時制を自分で選び、( ) の動詞を活用しなさい。',
+    jp:'宿題を終えたら、私は出かけるつもりだ。',
+    sentence:"Quand j'( finir ) mes devoirs, je sortirai.",
+    answers:['aurai fini',"j'aurai fini"],
+    hint:'未来の主動作（出かける）より前に完了している動作。quand の中でも前未来を使う。',
+    explain:'【直説法・前未来】未来の完了。助動詞の単純未来 + 過去分詞 → <b>aurai fini</b>。' },
+
+  { id:'R3B1', round:3, section:'B', type:'auto', tag:'空欄を埋める',
+    instruction:'和訳に合うよう、空欄を埋めなさい（1語）。',
+    jp:'私が探しているのはこの本だ。', sentence:"C'est ce livre ______ je cherche.",
+    answers:['que',"qu'"],
+    hint:'目的語を強調する強調構文。C\'est … ___ の関係詞は、後ろに主語＋動詞が続く形。',
+    explain:'【強調構文・目的語】C\'est … que。目的語の強調 → <b>que</b>（主語強調なら qui）。' },
+
+  { id:'R3B2', round:3, section:'B', type:'auto', tag:'空欄を埋める',
+    instruction:'和訳に合うよう、形容詞 grand を使って空欄を埋めなさい。',
+    jp:'ポールはマリーより背が低い。', sentence:"Paul est ______ Marie.",
+    answers:['moins grand que'],
+    hint:'「〜より低い＝〜ほど高くない」は劣等比較 moins … que。',
+    explain:'【劣等比較級】moins + 形容詞 + que → <b>moins grand que</b>。' },
+
+  { id:'R3B3', round:3, section:'B', type:'auto', tag:'空欄を埋める',
+    instruction:'和訳に合うよう、形容詞 grand を使って空欄を埋めなさい。',
+    jp:'彼は兄と同じくらい背が高い。', sentence:"Il est ______ son frère.",
+    answers:['aussi grand que'],
+    hint:'「同じくらい〜」は同等比較 aussi … que。',
+    explain:'【同等比較級】aussi + 形容詞 + que → <b>aussi grand que</b>。' },
+
+  { id:'R3B4', round:3, section:'B', type:'auto', tag:'空欄を埋める',
+    instruction:'和訳に合うよう、動詞 aimer を使って空欄を埋めなさい（2語）。',
+    jp:'この歌はみんなに愛されている。', sentence:"Cette chanson ______ de tous.",
+    answers:['est aimée','est aimee'],
+    hint:'現在の受動態＝être（現在）+ 過去分詞。主語 chanson は女性単数。',
+    explain:'【受動態・現在】être + 過去分詞。chanson に一致 → <b>est aimée</b>（感情動詞は de を使う）。' },
+
+  { id:'R3C1', round:3, section:'C', type:'self', tag:'和訳',
+    instruction:'次の文を日本語に訳しなさい。',
+    sentence:"Tu sais où il habite ? — Non, je ne connais pas son adresse.",
+    model:'彼がどこに住んでいるか知ってる？—いや、彼の住所は知らない。',
+    hint:'savoir + 従属節（〜かどうか／どこに）／connaître + 名詞（住所を知っている）。',
+    explain:'【savoir / connaître】savoir は情報・事実、connaître は人・物・場所。' },
+
+  { id:'R3C2', round:3, section:'C', type:'self', tag:'和訳',
+    instruction:'次の文を日本語に訳しなさい。',
+    sentence:"Il s'est blessé en faisant du sport.",
+    model:'彼はスポーツをしていて（している最中に）けがをした。',
+    hint:'en + 現在分詞（faisant）＝ジェロンディフ。同時・状況を表す。',
+    explain:'【ジェロンディフ】en faisant＝「〜しながら／〜していて」。' },
+
+  { id:'R3C3', round:3, section:'C', type:'self', tag:'和訳',
+    instruction:'次の文を日本語に訳しなさい。',
+    sentence:"Ma mère me laisse sortir le soir.",
+    model:'母は私が夜に外出するのを許してくれる。',
+    hint:'laisser + 不定詞＝「〜させておく／〜するのを許す」（放任）。',
+    explain:'【放任動詞 laisser + 不定詞】「〜するのを許す・放っておく」。' },
+
+  /* ================= 第4回 ================= */
+  { id:'R4A1', round:4, section:'A', type:'auto', tag:'動詞を活用',
+    instruction:'和訳に合う時制を自分で選び、( ) の動詞を活用しなさい。',
+    jp:'昔、私は毎日ピアノを弾いていた。',
+    sentence:"Avant, je ( jouer ) du piano tous les jours.",
+    answers:['jouais'],
+    hint:'過去の習慣（毎日〜していた）を表す時制は？',
+    explain:'【直説法・半過去】過去の習慣。je → <b>jouais</b>。' },
+
+  { id:'R4A2', round:4, section:'A', type:'auto', tag:'動詞を活用',
+    instruction:'和訳に合う時制を自分で選び、( ) の動詞を活用しなさい。',
+    jp:'彼らは8時に到着した。',
+    sentence:"Ils ( arriver ) à huit heures.",
+    answers:['sont arrivés','sont arrives'],
+    hint:'完了した動作。arriver は移動動詞なので助動詞は être（主語に一致）。',
+    explain:'【直説法・複合過去（être）】être + 過去分詞。ils に一致 → <b>sont arrivés</b>。' },
+
+  { id:'R4A3', round:4, section:'A', type:'auto', tag:'動詞を活用',
+    instruction:'和訳に合う時制を自分で選び、( ) の動詞を活用しなさい。',
+    jp:'来年、私たちはフランスへ行くだろう。',
+    sentence:"L'année prochaine, nous ( aller ) en France.",
+    answers:['irons'],
+    hint:'未来の予定。aller の単純未来は語幹が ir-。',
+    explain:'【直説法・単純未来】aller は特殊語幹 ir-。nous → <b>irons</b>。' },
+
+  { id:'R4B1', round:4, section:'B', type:'auto', tag:'空欄を埋める',
+    instruction:'和訳に合うよう、形容詞 bon を使って空欄を埋めなさい。',
+    jp:'これは町でいちばんおいしいレストランだ。', sentence:"C'est ______ restaurant de la ville.",
+    answers:['le meilleur'],
+    hint:'bon の比較・最上級は特殊形（bon → meilleur）。定冠詞を付ける。',
+    explain:'【最上級（bon）】bon → meilleur。男性単数 → <b>le meilleur</b>。' },
+
+  { id:'R4B2', round:4, section:'B', type:'auto', tag:'空欄を埋める',
+    instruction:'和訳に合うよう、名詞 livres を使って空欄を埋めなさい。',
+    jp:'私は君と同じだけの本を持っている。', sentence:"J'ai ______ toi.",
+    answers:['autant de livres que'],
+    hint:'数量の同等比較は autant de + 名詞 + que。',
+    explain:'【数量の比較（同等）】autant de + 名詞 + que → <b>autant de livres que</b>。' },
+
+  { id:'R4B3', round:4, section:'B', type:'auto', tag:'空欄を埋める',
+    instruction:'和訳に合うよう、動詞 être を使って空欄を埋めなさい（1語）。',
+    jp:'病気だったので、彼は来なかった。', sentence:"______ malade, il n'est pas venu.",
+    answers:['étant','etant'],
+    hint:'理由「〜なので」を表す現在分詞。être の現在分詞は？',
+    explain:'【現在分詞（原因）】être の現在分詞 → <b>Étant</b> malade＝「病気なので」。' },
+
+  { id:'R4B4', round:4, section:'B', type:'auto', tag:'空欄を埋める',
+    instruction:'和訳に合うよう、動詞 faire を使って空欄を埋めなさい（現在・1語）。',
+    jp:'母は私に皿を洗わせる。', sentence:"Ma mère me ( faire ) laver la vaisselle.",
+    answers:['fait'],
+    hint:'使役 faire + 不定詞。faire を主語 ma mère（＝elle）に合わせて現在形に。',
+    explain:'【使役動詞 faire + 不定詞】elle → <b>fait</b> laver（洗わせる）。' },
+
+  { id:'R4C1', round:4, section:'C', type:'self', tag:'和訳',
+    instruction:'次の文を日本語に訳しなさい。',
+    sentence:"Nous regardions la télé quand le téléphone a sonné.",
+    model:'電話が鳴ったとき、私たちはテレビを見ていた。',
+    hint:'regardions（半過去＝進行中の状況）／a sonné（複合過去＝突発的な出来事）。',
+    explain:'【半過去 × 複合過去】背景の状況（半過去）に、出来事（複合過去）が起こる。' },
+
+  { id:'R4C2', round:4, section:'C', type:'self', tag:'和訳',
+    instruction:'次の文を日本語に訳しなさい。',
+    sentence:"Quel temps fait-il ? — Il pleut et il fait du vent.",
+    model:'どんな天気ですか？—雨が降っていて、風が強い。',
+    hint:'天候の il fait …／il fait du vent＝風がある。非人称の faire。',
+    explain:'【faire の日常表現（天候）】Quel temps fait-il ?／il fait du vent。' },
+
+  { id:'R4C3', round:4, section:'C', type:'self', tag:'和訳',
+    instruction:'次の文を日本語に訳しなさい。',
+    sentence:"C'est en été que je suis allé en France.",
+    model:'私がフランスへ行ったのは夏だ。',
+    hint:'C\'est … que で状況（時）を強調。en été＝夏に。',
+    explain:'【強調構文（状況補語）】C\'est … que で「時」を強調＋季節 en été。' },
+
+  /* ================= 第5回 ================= */
+  { id:'R5A1', round:5, section:'A', type:'auto', tag:'動詞を活用',
+    instruction:'和訳に合う時制を自分で選び、( ) の動詞を活用しなさい。',
+    jp:'昨夜、私はその手紙を書いた。',
+    sentence:"Hier soir, j'( écrire ) la lettre.",
+    answers:['ai écrit','ai ecrit'],
+    hint:'hier soir（過去の完了した動作）。écrire の過去分詞は不規則。',
+    explain:'【直説法・複合過去】avoir + écrit → <b>ai écrit</b>。' },
+
+  { id:'R5A2', round:5, section:'A', type:'auto', tag:'動詞を活用',
+    instruction:'和訳に合う時制を自分で選び、( ) の動詞を活用しなさい。',
+    jp:'子どものころ、天気はいつも良かった。',
+    sentence:"Quand j'étais enfant, il ( faire ) toujours beau.",
+    answers:['faisait'],
+    hint:'過去の継続的な状態（いつも〜だった）。il fait beau の faire を半過去に。',
+    explain:'【直説法・半過去】天候 + 過去の状態。il → <b>faisait</b> beau。' },
+
+  { id:'R5A3', round:5, section:'A', type:'auto', tag:'動詞を活用',
+    instruction:'和訳に合う時制を自分で選び、( ) の動詞を活用しなさい。',
+    jp:'土曜日に、私たちは友達に会うだろう。',
+    sentence:"Samedi, nous ( voir ) nos amis.",
+    answers:['verrons'],
+    hint:'未来の予定。voir の単純未来は特殊語幹 verr-。',
+    explain:'【直説法・単純未来】voir → 語幹 verr-。nous → <b>verrons</b>。' },
+
+  { id:'R5B1', round:5, section:'B', type:'auto', tag:'空欄を埋める',
+    instruction:'和訳に合うよう、動詞 faire を使って空欄を埋めなさい。',
+    jp:'（一緒に）散歩しよう。', sentence:"______ une promenade ensemble !",
+    answers:['faisons'],
+    hint:'「〜しよう」は nous に対する命令。faire の nous 命令形は？',
+    explain:'【肯定命令文・nous】Faisons＝「〜しよう」。faire の nous 形（不規則）。' },
+
+  { id:'R5B2', round:5, section:'B', type:'auto', tag:'空欄を埋める',
+    instruction:'和訳に合うよう、bien を使って空欄を埋めなさい（2語）。',
+    jp:'彼は私より上手に歌う。', sentence:"Il chante ______ moi.",
+    answers:['mieux que'],
+    hint:'副詞 bien の優等比較は特殊形（bien → mieux）。',
+    explain:'【比較級（副詞 bien）】bien → mieux。<b>mieux que</b>（plus bien とは言わない）。' },
+
+  { id:'R5B3', round:5, section:'B', type:'auto', tag:'空欄を埋める',
+    instruction:'和訳に合うよう、動詞 lire を使って空欄を埋めなさい（2語）。',
+    jp:'たくさん読むことで、語彙が増える。', sentence:"______ beaucoup, on enrichit son vocabulaire.",
+    answers:['en lisant'],
+    hint:'「〜することで／〜すれば」の手段・条件はジェロンディフ。lire の現在分詞は lisant。',
+    explain:'【ジェロンディフ（手段）】en + 現在分詞 → <b>en lisant</b>＝「読むことで」。' },
+
+  { id:'R5B4', round:5, section:'B', type:'auto', tag:'空欄を埋める',
+    instruction:'和訳に合うよう、動詞 envoyer を使って空欄を埋めなさい（2語）。',
+    jp:'その手紙は明日送られるだろう。', sentence:"La lettre ______ demain.",
+    answers:['sera envoyée','sera envoyee'],
+    hint:'受動態＝être + 過去分詞。未来のことなので être は単純未来。lettre は女性単数。',
+    explain:'【受動態・単純未来】être の単純未来 + 過去分詞（女性一致） → <b>sera envoyée</b>。' },
+
+  { id:'R5C1', round:5, section:'C', type:'self', tag:'和訳',
+    instruction:'次の文を日本語に訳しなさい。',
+    sentence:"Il m'a dit qu'il avait déjà vu ce film.",
+    model:'彼は、その映画をもう見たことがある（見ていた）と私に言った。',
+    hint:'a dit（複合過去）より前の出来事は avait vu（大過去）で表す。',
+    explain:'【大過去（時制の一致）】過去に語った時点より前の完了 → 大過去。' },
+
+  { id:'R5C2', round:5, section:'C', type:'self', tag:'和訳',
+    instruction:'次の文を日本語に訳しなさい。',
+    sentence:"Le professeur nous fait lire ce texte à voix haute.",
+    model:'先生は私たちにこのテキストを声に出して読ませる。',
+    hint:'faire + 不定詞＝使役「〜させる」。nous は「私たちに」。',
+    explain:'【使役動詞 faire + 不定詞】「（人）に〜させる」。à voix haute＝声に出して。' },
+
+  { id:'R5C3', round:5, section:'C', type:'self', tag:'和訳',
+    instruction:'次の文を日本語に訳しなさい。',
+    sentence:"C'est en lisant beaucoup qu'on apprend une langue.",
+    model:'言語を身につけるのは、たくさん読むことによってだ。',
+    hint:'C\'est … que の強調構文の中にジェロンディフ en lisant。',
+    explain:'【強調構文 + ジェロンディフ】「〜によってだ」。手段を強調。' },
+
+  /* ================= 第6回 ================= */
+  { id:'R6A1', round:6, section:'A', type:'auto', tag:'動詞を活用',
+    instruction:'和訳に合う時制を自分で選び、( ) の代名動詞を活用しなさい（性数一致に注意）。',
+    jp:'私たち（女性）は9時に寝た。',
+    sentence:"Nous ( se coucher ) à neuf heures.",
+    answers:['nous sommes couchées','nous sommes couchees'],
+    hint:'完了した動作。代名動詞は être 助動詞、過去分詞は主語（女性複数）に一致。',
+    explain:'【代名動詞・複合過去】nous nous sommes… → <b>nous sommes couchées</b>。' },
+
+  { id:'R6A2', round:6, section:'A', type:'auto', tag:'動詞を活用',
+    instruction:'和訳に合う時制を自分で選び、( ) の動詞を活用しなさい。',
+    jp:'彼が電話したとき、私はすでに家を出ていた。',
+    sentence:"Quand il a téléphoné, j'( sortir ) déjà de la maison.",
+    answers:['étais sorti',"j'étais sorti",'étais déjà sorti','etais sorti'],
+    hint:'電話の時点より前に完了していた動作＝大過去。sortir は être 助動詞。',
+    explain:'【直説法・大過去】être の半過去 + 過去分詞 → <b>étais sorti</b>。' },
+
+  { id:'R6A3', round:6, section:'A', type:'auto', tag:'動詞を活用',
+    instruction:'和訳に合う時制を自分で選び、( ) の動詞を活用しなさい。',
+    jp:'君が戻ってくるころには、私は夕食を作り終えているだろう。',
+    sentence:"Quand tu reviendras, j'( préparer ) le dîner.",
+    answers:['aurai préparé',"j'aurai préparé",'aurai prepare'],
+    hint:'未来の主動作（戻る）より前に完了している動作＝前未来。',
+    explain:'【直説法・前未来】助動詞の単純未来 + 過去分詞 → <b>aurai préparé</b>。' },
+
+  { id:'R6B1', round:6, section:'B', type:'auto', tag:'空欄を埋める',
+    instruction:'和訳に合うよう、bien を使って空欄を埋めなさい（2語）。',
+    jp:'彼女はクラスでいちばん上手にフランス語を話す。', sentence:"Elle parle français ______ de la classe.",
+    answers:['le mieux'],
+    hint:'副詞 bien の最上級は le mieux（bien → mieux → le mieux）。',
+    explain:'【最上級（副詞 bien）】le + mieux → <b>le mieux</b>。' },
+
+  { id:'R6B2', round:6, section:'B', type:'auto', tag:'空欄を埋める',
+    instruction:'和訳に合うよう、名詞 amis を使って空欄を埋めなさい（3語）。',
+    jp:'彼は私より友達が少ない。', sentence:"Il a ______ moi.",
+    answers:["moins d'amis que"],
+    hint:'数量の劣等比較は moins de + 名詞 + que。母音の前で de → d\'。',
+    explain:'【数量の比較（劣等）】moins de + 名詞 + que → <b>moins d\'amis que</b>。' },
+
+  { id:'R6B3', round:6, section:'B', type:'auto', tag:'空欄を埋める',
+    instruction:'和訳に合うよう、動詞 jouer を使って空欄を埋めなさい。',
+    jp:'テニスをしている子どもたちは私の生徒だ。', sentence:"Les enfants ______ au tennis sont mes élèves.",
+    answers:['jouant'],
+    hint:'名詞を後ろから修飾する「〜している（人）」は現在分詞（en は付けない）。',
+    explain:'【現在分詞】名詞修飾。jouons → <b>jouant</b>。' },
+
+  { id:'R6B4', round:6, section:'B', type:'auto', tag:'空欄を埋める',
+    instruction:'和訳に合うよう、動詞 faire を使って空欄を埋めなさい（1語）。',
+    jp:'その映画は私を泣かせた。', sentence:"Ce film m'a ______ pleurer.",
+    answers:['fait'],
+    hint:'使役 faire + 不定詞の複合過去。faire の過去分詞は不定詞の前で性数変化しない。',
+    explain:'【使役動詞 faire（複合過去）】a fait pleurer。faire の過去分詞は不変 → <b>fait</b>。' },
+
+  { id:'R6C1', round:6, section:'C', type:'self', tag:'和訳',
+    instruction:'次の文を日本語に訳しなさい。',
+    sentence:"Il pleuvait quand je suis sorti, alors j'ai pris un parapluie.",
+    model:'私が出かけたとき雨が降っていたので、傘を持って行った。',
+    hint:'pleuvait（半過去＝背景）／suis sorti・ai pris（複合過去＝出来事）。',
+    explain:'【半過去 × 複合過去】背景の状況（半過去）＋起きた出来事（複合過去）。' },
+
+  { id:'R6C2', round:6, section:'C', type:'self', tag:'和訳',
+    instruction:'次の文を日本語に訳しなさい。',
+    sentence:"En automne, quand il fait frais, j'aime faire de longues promenades.",
+    model:'秋、涼しいとき、私は長い散歩をするのが好きだ。',
+    hint:'en automne＝秋に／il fait frais＝涼しい／faire une promenade＝散歩する。',
+    explain:'【季節・faire の日常表現】en automne／il fait frais／faire de longues promenades。' },
+
+  { id:'R6C3', round:6, section:'C', type:'self', tag:'和訳',
+    instruction:'次の文を日本語に訳しなさい。',
+    sentence:"Ce roman a été écrit par un auteur japonais très connu.",
+    model:'この小説は、とても有名な日本人作家によって書かれた。',
+    hint:'受動態 a été écrit（複合過去）。動作主は par …（〜によって）。',
+    explain:'【受動態・複合過去】avoir + été + 過去分詞。動作主 par + 名詞。' },
+
+  /* ================= 活用パート ================= */
+  { id:'CJ01', round:'conj', group:'複合過去（avoir）', section:'D', type:'auto', tag:'活用',
+    instruction:'parler を【直説法・複合過去／主語 je】で活用しなさい。', sentence:'',
+    answers:['ai parlé',"j'ai parlé",'ai parle'],
+    hint:'avoir の現在 + 過去分詞。-er 動詞の過去分詞は -é。',
+    explain:'j\'<b>ai parlé</b>。' },
+  { id:'CJ02', round:'conj', group:'複合過去（avoir）', section:'D', type:'auto', tag:'活用',
+    instruction:'finir を【直説法・複合過去／主語 nous】で活用しなさい。', sentence:'',
+    answers:['avons fini'],
+    hint:'-ir 動詞（finir型）の過去分詞は -i。',
+    explain:'nous <b>avons fini</b>。' },
+  { id:'CJ03', round:'conj', group:'複合過去（avoir）', section:'D', type:'auto', tag:'活用',
+    instruction:'prendre を【直説法・複合過去／主語 elle】で活用しなさい。', sentence:'',
+    answers:['a pris'],
+    hint:'prendre は不規則。過去分詞は pris。',
+    explain:'elle <b>a pris</b>。' },
+  { id:'CJ04', round:'conj', group:'複合過去（être・移動）', section:'D', type:'auto', tag:'活用',
+    instruction:'aller を【直説法・複合過去／主語 je（女性）】で活用しなさい。', sentence:'',
+    answers:['suis allée','suis allee'],
+    hint:'移動動詞は être 助動詞。過去分詞は主語（女性）に一致。',
+    explain:'je（女性）<b>suis allée</b>。' },
+  { id:'CJ05', round:'conj', group:'複合過去（être・移動）', section:'D', type:'auto', tag:'活用',
+    instruction:'venir を【直説法・複合過去／主語 ils】で活用しなさい。', sentence:'',
+    answers:['sont venus'],
+    hint:'venir は être 助動詞。過去分詞 venu を ils に一致。',
+    explain:'ils <b>sont venus</b>。' },
+  { id:'CJ06', round:'conj', group:'代名動詞・複合過去', section:'D', type:'auto', tag:'活用',
+    instruction:'se coucher を【直説法・複合過去／主語 tu（男性）】で活用しなさい。', sentence:'',
+    answers:["t'es couché","t es couché","t'es couche"],
+    hint:'代名動詞は être 助動詞。te + es + 過去分詞。',
+    explain:'tu（男性）<b>t\'es couché</b>。' },
+  { id:'CJ07', round:'conj', group:'代名動詞・複合過去', section:'D', type:'auto', tag:'活用',
+    instruction:'se laver を【直説法・複合過去／主語 elles】で活用しなさい。', sentence:'',
+    answers:['se sont lavées','se sont lavees'],
+    hint:'être 助動詞。過去分詞は主語 elles（女性複数）に一致。',
+    explain:'elles <b>se sont lavées</b>。' },
+  { id:'CJ08', round:'conj', group:'半過去', section:'D', type:'auto', tag:'活用',
+    instruction:'être を【直説法・半過去／主語 je】で活用しなさい。', sentence:'',
+    answers:['étais',"j'étais",'etais'],
+    hint:'être の半過去は特殊語幹 ét-。',
+    explain:'j\'<b>étais</b>。' },
+  { id:'CJ09', round:'conj', group:'半過去', section:'D', type:'auto', tag:'活用',
+    instruction:'avoir を【直説法・半過去／主語 nous】で活用しなさい。', sentence:'',
+    answers:['avions'],
+    hint:'avoir の半過去語幹は av-。',
+    explain:'nous <b>avions</b>。' },
+  { id:'CJ10', round:'conj', group:'半過去', section:'D', type:'auto', tag:'活用',
+    instruction:'faire を【直説法・半過去／主語 il】で活用しなさい。', sentence:'',
+    answers:['faisait'],
+    hint:'faire の半過去語幹は fais-（発音注意）。',
+    explain:'il <b>faisait</b>。' },
+  { id:'CJ11', round:'conj', group:'半過去', section:'D', type:'auto', tag:'活用',
+    instruction:'finir を【直説法・半過去／主語 vous】で活用しなさい。', sentence:'',
+    answers:['finissiez'],
+    hint:'finir型は語幹に -iss- が入る（finissons → finiss-）。',
+    explain:'vous <b>finissiez</b>。' },
+  { id:'CJ12', round:'conj', group:'大過去', section:'D', type:'auto', tag:'活用',
+    instruction:'manger を【直説法・大過去／主語 je】で活用しなさい。', sentence:'',
+    answers:['avais mangé',"j'avais mangé",'avais mange'],
+    hint:'大過去＝助動詞の半過去 + 過去分詞。',
+    explain:'j\'<b>avais mangé</b>。' },
+  { id:'CJ13', round:'conj', group:'大過去', section:'D', type:'auto', tag:'活用',
+    instruction:'partir を【直説法・大過去／主語 elle】で活用しなさい。', sentence:'',
+    answers:['était partie','etait partie'],
+    hint:'partir は être 助動詞。être の半過去 + 過去分詞（女性一致）。',
+    explain:'elle <b>était partie</b>。' },
+  { id:'CJ14', round:'conj', group:'単純未来', section:'D', type:'auto', tag:'活用',
+    instruction:'être を【直説法・単純未来／主語 je】で活用しなさい。', sentence:'',
+    answers:['serai','je serai'],
+    hint:'être の未来語幹は特殊 ser-。',
+    explain:'je <b>serai</b>。' },
+  { id:'CJ15', round:'conj', group:'単純未来', section:'D', type:'auto', tag:'活用',
+    instruction:'avoir を【直説法・単純未来／主語 tu】で活用しなさい。', sentence:'',
+    answers:['auras'],
+    hint:'avoir の未来語幹は特殊 aur-。',
+    explain:'tu <b>auras</b>。' },
+  { id:'CJ16', round:'conj', group:'単純未来', section:'D', type:'auto', tag:'活用',
+    instruction:'aller を【直説法・単純未来／主語 nous】で活用しなさい。', sentence:'',
+    answers:['irons'],
+    hint:'aller の未来語幹は特殊 ir-。',
+    explain:'nous <b>irons</b>。' },
+  { id:'CJ17', round:'conj', group:'単純未来', section:'D', type:'auto', tag:'活用',
+    instruction:'venir を【直説法・単純未来／主語 il】で活用しなさい。', sentence:'',
+    answers:['viendra'],
+    hint:'venir の未来語幹は特殊 viendr-。',
+    explain:'il <b>viendra</b>。' },
+  { id:'CJ18', round:'conj', group:'単純未来', section:'D', type:'auto', tag:'活用',
+    instruction:'faire を【直説法・単純未来／主語 ils】で活用しなさい。', sentence:'',
+    answers:['feront'],
+    hint:'faire の未来語幹は特殊 fer-。',
+    explain:'ils <b>feront</b>。' },
+  { id:'CJ21', round:'conj', group:'単純未来', section:'D', type:'auto', tag:'活用',
+    instruction:'pouvoir を【直説法・単純未来／主語 je】で活用しなさい。', sentence:'',
+    answers:['pourrai','je pourrai'],
+    hint:'pouvoir の未来語幹は特殊 pourr-。',
+    explain:'je <b>pourrai</b>。' },
+  { id:'CJ22', round:'conj', group:'単純未来', section:'D', type:'auto', tag:'活用',
+    instruction:'vouloir を【直説法・単純未来／主語 tu】で活用しなさい。', sentence:'',
+    answers:['voudras'],
+    hint:'vouloir の未来語幹は特殊 voudr-。',
+    explain:'tu <b>voudras</b>。' },
+  { id:'CJ23', round:'conj', group:'単純未来', section:'D', type:'auto', tag:'活用',
+    instruction:'devoir を【直説法・単純未来／主語 il】で活用しなさい。', sentence:'',
+    answers:['devra'],
+    hint:'devoir の未来語幹は特殊 devr-。',
+    explain:'il <b>devra</b>。' },
+  { id:'CJ24', round:'conj', group:'単純未来', section:'D', type:'auto', tag:'活用',
+    instruction:'savoir を【直説法・単純未来／主語 nous】で活用しなさい。', sentence:'',
+    answers:['saurons'],
+    hint:'savoir の未来語幹は特殊 saur-。',
+    explain:'nous <b>saurons</b>。' },
+  { id:'CJ25', round:'conj', group:'単純未来', section:'D', type:'auto', tag:'活用',
+    instruction:'voir を【直説法・単純未来／主語 je】で活用しなさい。', sentence:'',
+    answers:['verrai','je verrai'],
+    hint:'voir の未来語幹は特殊 verr-。',
+    explain:'je <b>verrai</b>。' },
+  { id:'CJ26', round:'conj', group:'単純未来', section:'D', type:'auto', tag:'活用',
+    instruction:'envoyer を【直説法・単純未来／主語 tu】で活用しなさい。', sentence:'',
+    answers:['enverras'],
+    hint:'envoyer の未来語幹は特殊 enverr-。',
+    explain:'tu <b>enverras</b>。' },
+  { id:'CJ27', round:'conj', group:'単純未来', section:'D', type:'auto', tag:'活用',
+    instruction:'falloir を【直説法・単純未来】で活用しなさい（非人称・il）。', sentence:'',
+    answers:['faudra','il faudra'],
+    hint:'falloir は非人称動詞。未来語幹は faudr-。',
+    explain:'il <b>faudra</b>（〜しなければならないだろう）。' },
+  { id:'CJ19', round:'conj', group:'前未来', section:'D', type:'auto', tag:'活用',
+    instruction:'finir を【直説法・前未来／主語 je】で活用しなさい。', sentence:'',
+    answers:['aurai fini',"j'aurai fini"],
+    hint:'前未来＝助動詞の単純未来 + 過去分詞。',
+    explain:'j\'<b>aurai fini</b>。' },
+  { id:'CJ20', round:'conj', group:'前未来', section:'D', type:'auto', tag:'活用',
+    instruction:'partir を【直説法・前未来／主語 il】で活用しなさい。', sentence:'',
+    answers:['sera parti'],
+    hint:'partir は être 助動詞。être の単純未来 + 過去分詞。',
+    explain:'il <b>sera parti</b>。' },
+
+];
+
+/* ================= 語彙パート（データから生成） ================= */
+let _v=0;
+const nextV=()=>'V'+String(++_v).padStart(2,'0');
+function addVocab(group, inst, sentence, jp, answers, explain){
+  QUESTIONS.push({id:nextV(), round:'vocab', group, section:'E', type:'auto', tag:'語彙',
+    instruction:inst, sentence:sentence||'', jp:jp||'', answers, hint:'', explain});
+}
+
+// 過去分詞
+[['visiter','visité'],['finir','fini'],['choisir','choisi'],['prendre','pris'],
+ ['apprendre','appris'],['comprendre','compris'],['faire','fait'],['écrire','écrit'],
+ ['dire','dit'],['offrir','offert'],['ouvrir','ouvert'],['mettre','mis'],['lire','lu'],
+ ['boire','bu'],['connaître','connu'],['entendre','entendu'],['attendre','attendu'],
+ ['vendre','vendu'],['vivre','vécu'],['voir','vu'],['savoir','su'],['recevoir','reçu'],
+ ['pouvoir','pu'],['devoir','dû'],['vouloir','voulu'],['être','été'],['avoir','eu']
+].forEach(function(x){ addVocab('過去分詞','次の動詞の過去分詞を書きなさい。',x[0],'',[x[1]],x[0]+' → <b>'+x[1]+'</b>'); });
+
+// être を助動詞にとる動詞（参考・自己採点）
+QUESTIONS.push({id:nextV(),round:'vocab',group:'助動詞に être をとる動詞',section:'E',type:'self',tag:'語彙',
+  instruction:'複合過去で être を助動詞にとる主な動詞を思い出しなさい（移動・変化の自動詞＋代名動詞）。',
+  sentence:'', jp:'', hint:'',
+  model:'aller / venir / arriver / partir / entrer / sortir / monter / descendre / rester / tomber / naître / mourir / devenir / retourner / passer ＋ すべての代名動詞',
+  explain:'これらは複合過去で être を使い、過去分詞が主語に性数一致する。'});
+
+// 時の表現
+[['昨日',['hier']],['昨夜',['hier soir']],['一昨日',['avant-hier']],
+ ['昨年（an）',["l'an dernier"]],['去年（année）',["l'année dernière"]],
+ ['先月',['le mois dernier']],['先週',['la semaine dernière']],
+ ['5年間',['pendant 5 ans','pendant cinq ans']],['3年前',['il y a 3 ans','il y a trois ans']],
+ ['明日の朝',['demain matin']],['明日の晩',['demain soir']],['明後日',['après-demain']],
+ ['1時間後',['dans une heure']],['3日後',['dans 3 jours','dans trois jours']],
+ ['1週間後',['dans une semaine']],['3週間後',['dans 3 semaines','dans trois semaines']],
+ ['3ヶ月後',['dans 3 mois','dans trois mois']],['3年後',['dans 3 ans','dans trois ans']]
+].forEach(function(x){ addVocab('時の表現','フランス語にしなさい。','',x[0],x[1],x[0]+' → <b>'+x[1][0]+'</b>'); });
+
+// 代名動詞
+[['起きる',['se lever']],['寝る（横になる）',['se coucher']],['目を覚ます',['se réveiller']],
+ ['体を洗う',['se laver']],['歯を磨く',['se brosser les dents']],['立ち止まる・止まる',["s'arrêter"]],
+ ['骨折する（体の一部を折る）',['se casser']],['急ぐ',['se dépêcher']],['謝る',["s'excuser"]],
+ ['服を着る',["s'habiller"]],['散歩する',['se promener']],['出会う',['se rencontrer']],
+ ['休む',['se reposer']],['売れる',['se vendre']],['〜の世話をする・担当する',["s'occuper de"]],
+ ['〜に興味がある',["s'intéresser à"]],['〜を覚えている・思い出す',['se souvenir de']],
+ ['〜をからかう・ばかにする',['se moquer de']]
+].forEach(function(x){ addVocab('代名動詞','代名動詞（不定詞）をフランス語で書きなさい。','',x[0],x[1],x[0]+' → <b>'+x[1][0]+'</b>'); });
+
+// faire の表現
+[['スポーツをする',['faire du sport']],['テニスをする',['faire du tennis']],['買い物をする',['faire des courses']],
+ ['皿を洗う',['faire la vaisselle']],['掃除をする',['faire le ménage']],['洗濯をする',['faire la lessive']],
+ ['ベッドを整える',['faire le lit']]
+].forEach(function(x){ addVocab('faire の表現','フランス語にしなさい。','',x[0],x[1],x[0]+' → <b>'+x[1][0]+'</b>'); });
+
+// prendre の表現
+[['タクシーに乗る',['prendre un taxi']],['地下鉄に乗る',['prendre le métro']],['お茶を飲む',['prendre du thé']],
+ ['お風呂に入る',['prendre un bain']],['シャワーを浴びる',['prendre une douche']],['写真を撮る',['prendre une photo']],
+ ['休暇を取る',['prendre des vacances']]
+].forEach(function(x){ addVocab('prendre の表現','フランス語にしなさい。','',x[0],x[1],x[0]+' → <b>'+x[1][0]+'</b>'); });
+
+// 人称代名詞・強勢形
+[['je','moi'],['tu','toi'],['il','lui'],['elle','elle'],['ils','eux'],['elles','elles'],['nous','nous'],['vous','vous']
+].forEach(function(x){ addVocab('人称代名詞・強勢形','主語人称代名詞に対応する強勢形（自立形）を書きなさい。',x[0],'',[x[1]],x[0]+' → <b>'+x[1]+'</b>'); });
+
+// 現在分詞（特殊）
+[['être','étant'],['avoir','ayant'],['savoir','sachant']
+].forEach(function(x){ addVocab('現在分詞（特殊）','次の動詞の現在分詞を書きなさい。',x[0],'',[x[1]],x[0]+' → <b>'+x[1]+'</b>'); });
+
+// 形容詞（女性形）
+[['grand','grande'],['lourd','lourde'],['large','large'],['gros','grosse'],['pauvre','pauvre'],
+ ['intéressant','intéressante'],['gentil','gentille'],['sérieux','sérieuse'],['élégant','élégante'],
+ ['actif','active'],['gai','gaie'],['fort','forte'],['agréable','agréable'],['pratique','pratique'],
+ ['cher','chère'],['rapide','rapide'],['petit','petite'],['léger','légère'],['étroit','étroite'],
+ ['maigre','maigre'],['riche','riche'],['ennuyeux','ennuyeuse'],['méchant','méchante'],
+ ['paresseux','paresseuse'],['timide','timide'],['sportif','sportive'],['content','contente'],
+ ['bavard','bavarde'],['malade','malade'],['confortable','confortable'],['compliqué','compliquée'],
+ ['économique','économique'],['lent','lente']
+].forEach(function(x){ addVocab('形容詞（女性形）','次の形容詞を女性形にしなさい（男女同形もあり）。',x[0]+'（男性形）','',[x[1]],x[0]+' → <b>'+x[1]+'</b>'); });
+
+// 副詞
+[['早く',['tôt']],['遅く',['tard']],['速く・急いで',['vite']],['ゆっくり',['lentement']]
+].forEach(function(x){ addVocab('副詞','フランス語にしなさい。','',x[0],x[1],x[0]+' → <b>'+x[1][0]+'</b>'); });
+
+const QMAP = Object.fromEntries(QUESTIONS.map(q=>[q.id,q]));
+const SECTIONS = {A:'Section A｜動詞活用ドリル', B:'Section B｜和文仏訳・穴埋め', C:'Section C｜仏文和訳・読解（自己採点）', D:'活用パート', E:'語彙パート'};
+// タブ（出題セット）。round フィールドの値で対応
+const SETS = [['1','第1回'],['2','第2回'],['3','第3回'],['4','第4回'],['5','第5回'],['6','第6回'],['conj','活用パート'],['vocab','語彙パート']];
+
+/* ========== 状態 ========== */
+let mode='all', shuffleOn=false, selfCorrect=0, roundSel='1';
+// 記録フォーマット: { "A1": {c: 正解回数}, ... } 一度間違えると手動削除するまで残る
+const LS_KEY='fr_quiz_record_v2';
+const getRec = ()=>{ try{return JSON.parse(localStorage.getItem(LS_KEY))||{}}catch(e){return{}} };
+const saveRec = o=>localStorage.setItem(LS_KEY, JSON.stringify(o));
+const recIds = ()=>Object.keys(getRec());
+// 間違い→記録に追加（既にあれば正解回数は保持）
+function recordWrong(id){ const r=getRec(); if(!r[id]) r[id]={c:0}; saveRec(r); updateMcount(); }
+// 正解→記録済みの問題だけ正解回数を+1（記録からは消さない）
+function recordCorrect(id){ const r=getRec(); if(r[id]){ r[id].c++; saveRec(r); } updateMcount(); }
+// 手動削除
+function delOne(id){ const r=getRec(); delete r[id]; saveRec(r); updateMcount(); if(mode==='review'){ render(); } else { const card=document.querySelector('.q[data-id="'+id+'"]'); if(card) refreshRec(card); } }
+function clearMistakes(){ if(confirm('間違いの記録をすべて消しますか？')){ localStorage.removeItem(LS_KEY); updateMcount(); if(mode==='review') render(); else document.querySelectorAll('.q').forEach(refreshRec); } }
+function updateMcount(){ document.getElementById('mcount').innerHTML='記録中の間違い：<b>'+recIds().length+'</b>問'; }
+// 記録バッジ（正解回数＋削除ボタン）を1問ぶん描き直す
+function refreshRec(card){
+  const id=card.dataset.id; const r=getRec()[id]; const el=card.querySelector('.recstatus');
+  if(!el) return;
+  if(!r){ el.innerHTML=''; return; }
+  const hit = r.c>0 ? '<span class="tag hit">✅ '+r.c+'回正解</span>' : '<span class="tag saved">記録中</span>';
+  el.innerHTML = hit + '<button class="delbtn" onclick="delOne(\''+id+'\')">削除</button>';
+}
+
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+function esc(s){ return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+
+/* ========== 描画 ========== */
+function render(){
+  selfCorrect=0;
+  document.getElementById('score').classList.remove('show');
+  const wrap = document.getElementById('quiz');
+  let list = QUESTIONS.slice();
+  if(mode==='review'){ const m=recIds(); list=list.filter(q=>m.includes(q.id)); }
+  else { list=list.filter(q=>String(q.round||'1')===roundSel); }
+  if(shuffleOn) shuffle(list);
+
+  if(list.length===0){
+    wrap.innerHTML = '<div class="empty">🎉 記録中の間違いはありません。<br>「全問」でいつでも挑戦できます。</div>';
+    return;
+  }
+
+  let html='', lastSec=null;
+  list.forEach((q,i)=>{
+    const grp = q.group || SECTIONS[q.section] || '';
+    if(!shuffleOn && grp!==lastSec){ html+='<div class="section-title">'+esc(grp)+'</div>'; lastSec=grp; }
+    const jp = q.jp ? '<div class="jp">「'+esc(q.jp)+'」</div>' : '';
+    const fr = q.sentence ? '<div class="prompt"><span class="fr">'+esc(q.sentence)+'</span></div>' : '';
+    const inst = '<div class="instruction">'+esc(q.instruction)+'</div>';
+    // 産出問題（和訳あり）は「和訳→仏文の骨組み→小さな指示」の順、和訳を先頭に
+    const body = q.jp ? (jp + fr + inst) : (inst + fr);
+    const field = q.type==='self'
+      ? '<textarea placeholder="日本語訳を入力"></textarea>'
+      : '<input type="text" placeholder="解答を入力" autocomplete="off" spellcheck="false">';
+    const hintBlock = q.hint
+      ? '<button class="hintbtn" onclick="this.nextElementSibling.classList.toggle(\'show\')">💡 ヒントを見る</button><div class="hint">'+q.hint+'</div>'
+      : '';
+    html += ''+
+      '<div class="q" data-id="'+q.id+'">'+
+        '<span class="tag">'+esc(q.tag)+'</span><span class="recstatus"></span>'+
+        body+
+        field+
+        hintBlock+
+        '<div class="feedback"></div>'+
+        '<div class="explain">'+q.explain+'</div>'+
+      '</div>';
+  });
+  wrap.innerHTML = html;
+  document.querySelectorAll('.q').forEach(refreshRec);
+  updateMcount();
+}
+
+/* ========== 正規化 ========== */
+const norm = s=>s.trim().toLowerCase().replace(/[’'`´]/g,"'").replace(/\s+/g,' ');
+const stripAccents = s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'');
+
+/* ========== 採点 ========== */
+function grade(){
+  let autoTotal=0, autoCorrect=0, selfTotal=0;
+  selfCorrect=0;
+  document.querySelectorAll('.q').forEach(card=>{
+    const q = QMAP[card.dataset.id];
+    const fb = card.querySelector('.feedback');
+    fb.classList.add('show');
+    card.querySelector('.explain').classList.add('show');
+
+    if(q.type==='auto'){
+      autoTotal++;
+      const user = norm(card.querySelector('input').value);
+      const answers = q.answers.map(norm);
+      const canonical = q.answers[0];
+      if(user!=='' && answers.includes(user)){
+        autoCorrect++; recordCorrect(q.id);
+        fb.innerHTML='<span class="badge ok">正解</span>';
+      } else if(user!=='' && answers.some(a=>stripAccents(a)===stripAccents(user))){
+        autoCorrect++; recordCorrect(q.id);
+        fb.innerHTML='<span class="badge warn">正解（惜しい）</span> <span class="accent-note">アクセントを確認：正しくは <b>'+esc(canonical)+'</b></span>';
+      } else {
+        recordWrong(q.id);
+        fb.innerHTML='<span class="badge ng">不正解</span> 正解：<b class="answer" style="color:var(--ok)">'+esc(canonical)+'</b>';
+      }
+      refreshRec(card);
+    } else {
+      selfTotal++;
+      fb.innerHTML='<span class="badge self">模範解答</span> <span class="answer"><b>'+esc(q.model)+'</b></span>';
+      if(!card.querySelector('.selfbtns')){
+        const box=document.createElement('div');
+        box.className='selfbtns show';
+        box.innerHTML='<span style="align-self:center;font-size:.86rem">自己採点：</span>'+
+          '<button onclick="selfMark(this,true)">できた ○</button>'+
+          '<button onclick="selfMark(this,false)">できなかった ×</button>';
+        card.querySelector('.explain').before(box);
+      }
+    }
+  });
+  window._auto=[autoCorrect,autoTotal];
+  window._selfTotal=selfTotal;
+  updateScore();
+  document.getElementById('score').scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+function selfMark(btn, ok){
+  const group=btn.parentElement;
+  const id=btn.closest('.q').dataset.id;
+  const prev=group.dataset.ok; // undefined / '1' / '0'
+  if(prev==='1') selfCorrect--;
+  if(ok){ selfCorrect++; if(prev!=='1') recordCorrect(id); } // 同じ○の連打では二重カウントしない
+  else { recordWrong(id); }
+  group.dataset.done='1';
+  group.dataset.ok = ok?'1':'0';
+  group.querySelectorAll('button').forEach(b=>b.classList.remove('pick-ok','pick-ng'));
+  btn.classList.add(ok?'pick-ok':'pick-ng');
+  refreshRec(btn.closest('.q'));
+  updateScore();
+}
+
+function updateScore(){
+  const [ac,at]=window._auto||[0,0];
+  const st=window._selfTotal||0;
+  const el=document.getElementById('score');
+  el.classList.add('show');
+  const got=ac+selfCorrect, total=at+st;
+  const pct= total? Math.round(got/total*100):0;
+  let msg = pct>=90?'素晴らしい！ Excellent ! 🎉' : pct>=70?'いい調子！ Très bien ! 👍' : pct>=50?'あと少し！ Courage ! 💪' : '復習しよう！ On continue ! 📖';
+  el.innerHTML='自動採点 <b>'+ac+' / '+at+'</b>'+(st?'　＋　自己採点 <b>'+selfCorrect+' / '+st+'</b>':'')+
+    '<br><span class="big">合計 '+got+' / '+total+'</span><br>'+msg;
+}
+
+/* ========== ツールバー ========== */
+function buildTabs(){
+  document.getElementById('round-tabs').innerHTML = SETS.map(([k,l])=>
+    '<button class="'+(k===roundSel?'active':'')+'" onclick="setRound(\''+k+'\')">'+l+'</button>').join('');
+}
+function setRound(k){
+  roundSel=k; mode='all';
+  buildTabs();
+  document.getElementById('btn-all').classList.add('active');
+  document.getElementById('btn-review').classList.remove('active');
+  render();
+}
+function setMode(m){
+  mode=m;
+  document.getElementById('btn-all').classList.toggle('active', m==='all');
+  document.getElementById('btn-review').classList.toggle('active', m==='review');
+  render();
+}
+function toggleShuffle(){
+  shuffleOn=!shuffleOn;
+  document.getElementById('btn-shuffle').textContent='🔀 シャッフル：'+(shuffleOn?'ON':'OFF');
+  document.getElementById('btn-shuffle').classList.toggle('active', shuffleOn);
+  render();
+}
+
+buildTabs();
+render();
+</script>
+</body>
+</html>
